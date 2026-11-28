@@ -1,0 +1,24 @@
+# Arquitectura del Proyecto - HelpDesk
+
+## Visión General
+Aplicación Fullstack cliente-servidor para la gestión de tickets de soporte IT:
+- **Backend:** ASP.NET Core Web API (.NET 10) + Entity Framework Core + SQLite.
+- **Frontend:** React + TypeScript (Vite).
+
+## Arquitectura del Backend
+Se utiliza una **Arquitectura en Capas (Layered Architecture)** para mantener una separación clara de responsabilidades sin sobreingeniería:
+
+1. **Controllers:** Manejan el enrutamiento HTTP, validación básica de entrada y códigos de estado. No contienen lógica de negocio.
+2. **Services:** Centralizan las reglas de negocio (transiciones de estado, fechas de cierre, validaciones de dominio).
+3. **Data (Persistencia):** Acceso a datos mediante `AppDbContext` con Entity Framework Core y SQLite.
+4. **Models y DTOs:** Separación estricta entre entidades de base de datos (`Models`) y contratos de la API (`DTOs`).
+
+## Decisiones Técnicas Clave
+- **Por qué Layered y no Clean Architecture completa:** Dado el alcance de dos entidades principales (`Ticket` y `Comentario`), una arquitectura en capas por carpetas mantiene el código legible, mantenible y rápido de iterar.
+- **Sin Repository genérico sobre EF Core:** Entity Framework Core ya implementa los patrones *Repository* (`DbSet`) y *Unit of Work* (`SaveChangesAsync`).
+- **SQLite:** Elegido para facilitar la ejecución local inmediata sin requerir instalación de motores de base de datos externos.
+
+## Reglas de Negocio
+- Todo ticket se crea con estado inicial `Abierto` y `FechaCreacion` automática en UTC.
+- Al cambiar el estado a `Resuelto`, se registra automáticamente `FechaCierre`.
+- Un ticket en estado `Resuelto` no puede volver a `Abierto`.
